@@ -1,0 +1,468 @@
+{
+  "name": "Workflow_3. – Interview Scheduling & Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY",
+          "mode": "list",
+          "cachedResultName": "Recruitment Databaseheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY/edit#gid=0"
+        },
+        "event": "rowUpdate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        192
+      ],
+      "id": "0efaef7e-cd6b-4492-b75c-af2eaabfaa0b",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "HHbF5k2lgV2PdO83",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ab014e92-46cc-49a5-9a14-096fa4c30a9c",
+              "leftValue": "={{ $json[\"Status\"] }}",
+              "rightValue": "Applied ",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -448,
+        192
+      ],
+      "id": "0e48e26e-5f0b-4ffa-b243-f667456bf3d1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7cbd6085-f918-462d-a788-22b7dd5b18f1",
+              "leftValue": "={{ $json.recommendation }}",
+              "rightValue": "Shortlisted with improvement",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        96
+      ],
+      "id": "932af57b-32ef-45ea-af31-b3ff68729cd5",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb294eb5-928c-4826-b794-1b0ddbb53c91",
+              "name": "Interview Date",
+              "value": "={{ $now.plus({ days: 7 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "518132cd-2654-4404-9616-baa1e4958db5",
+              "name": "Interview Time",
+              "value": "10:00 AM",
+              "type": "string"
+            },
+            {
+              "id": "033b1ba2-54c5-4b1c-afbf-a8a77623547a",
+              "name": "Interview Mode",
+              "value": "Google Meet",
+              "type": "string"
+            },
+            {
+              "id": "aff7ff5f-1f3a-42b1-95eb-486963393e15",
+              "name": "Interviewer",
+              "value": "HR Team",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b6026903-fe87-4af4-b9ed-0950668e49ec",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json.Email}}",
+        "subject": "=Interview Invitation for {{$json.Position}}",
+        "message": "=Dear {{$json[\"Full Name\"]}},  Congratulations!  We are pleased to inform you that you have been shortlisted for the position of {{$json.Position}}.  Interview Details:  Date: {{$json[\"Interview Date\"]}} Time: {{$json[\"Interview Time\"]}} Mode: {{$json[\"Interview Mode\"]}} Interviewer: {{$json[\"Interviewer\"]}}  Please be available 10 minutes before the scheduled time.  We look forward to meeting you.  Best Regards, HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9fbf7504-57b9-421e-a99d-4ec80828d51c",
+      "name": "Send a message",
+      "webhookId": "36ceeb02-905b-4d70-92d0-0ec8c49accae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wIEpxtPhJhJ11G5W",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY",
+          "mode": "list",
+          "cachedResultName": "Recruitment Databaseheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidates",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iUlWNX8E1NI7mCtTeolosPxBt-LFR6imozdRjekglDY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Candidate ID": "={{ $('Edit Fields').item.json['Candidate ID'] }}",
+            "Interview Date": "={{ $('Edit Fields').item.json['Interview Date'] }}",
+            "Interview Time": "={{ $('Edit Fields').item.json['Interview Time'] }}",
+            "Interview Mode": "={{ $('Edit Fields').item.json['Interview Mode'] }}",
+            "Interviewer": "={{ $('Edit Fields').item.json['Interviewer'] }}",
+            "Status": "Interview Scheduled"
+          },
+          "matchingColumns": [
+            "Candidate ID"
+          ],
+          "schema": [
+            {
+              "id": "Candidate ID",
+              "displayName": "Candidate ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resume Link",
+              "displayName": "Resume Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resume File ID",
+              "displayName": "Resume File ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Score",
+              "displayName": "AI Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Date",
+              "displayName": "Interview Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Time",
+              "displayName": "Interview Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Offer Status",
+              "displayName": "Offer Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Applied Date",
+              "displayName": "Applied Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interview Mode",
+              "displayName": "Interview Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interviewer",
+              "displayName": "Interviewer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "67dbf14f-ec7a-4b29-9a0c-7f37525a0372",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yIvxDzKK5ucXTFG9",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "27878ebc-c562-46ff-8817-9ac61192331e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "798e485824142ec92441d9f491c44a5958bb6010bdc5be22681f9cb01e925ab5"
+  },
+  "nodeGroups": [],
+  "id": "KuHiBnUJ2vbvU3bh",
+  "tags": []
+}
